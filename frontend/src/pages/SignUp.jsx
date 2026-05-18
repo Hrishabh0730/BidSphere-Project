@@ -2,6 +2,7 @@ import { register } from "@/store/slices/userSlice";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 const SignUp = () => {
   const [userName, setUserName] = useState("");
@@ -10,6 +11,7 @@ const SignUp = () => {
   const [address, setAddress] = useState("");
   const [role, setRole] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [bankAccountName, setBankAccountName] = useState("");
   const [bankAccountNumber, setBankAccountNumber] = useState("");
   const [bankName, setBankName] = useState("");
@@ -60,10 +62,8 @@ const SignUp = () => {
   return (
     <>
       <section className="w-full ml-0 m-0 h-fit px-5 pt-20 lg:pl-[320px] flex flex-col min-h-screen py-4 justify-center">
-        <div className="bg-white mx-auto w-full h-auto px-2 flex flex-col gap-4 items-center py-4 justify-center rounded-md">
-          <h1
-            className={`text-[#38b2ac] text-2xl font-bold mb-2 min-[480px]:text-4xl md:text-6xl xl:text-7xl 2xl:text-8xl`}
-          >
+        <div className="glass mx-auto w-full h-auto px-6 flex flex-col gap-6 items-center py-8 justify-center rounded-2xl">
+          <h1 className="gradient-text text-4xl font-extrabold mb-4 md:text-5xl lg:text-6xl text-center">
             Register
           </h1>
           <form
@@ -126,14 +126,21 @@ const SignUp = () => {
                   <option value="Bidder">Bidder</option>
                 </select>
               </div>
-              <div className="flex flex-col sm:flex-1">
+              <div className="flex flex-col sm:flex-1 relative">
                 <label className="text-[16px] text-stone-600">Password</label>
                 <input
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="text-[16px] py-2 bg-transparent border-b-[1px] border-b-stone-500 focus:outline-none"
+                  className="text-[16px] py-2 bg-transparent border-b-[1px] border-b-stone-500 focus:outline-none pr-10"
                 />
+                <button
+                  type="button"
+                  className="absolute right-2 top-9 text-stone-500"
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? <FaEyeSlash size={20} /> : <FaEye size={20} />}
+                </button>
               </div>
             </div>
             <div className="flex flex-col sm:flex-1 gap-2">
@@ -222,7 +229,7 @@ const SignUp = () => {
             </div>
 
             <button
-              className="bg-[#38b2ac] w-[420px] font-semibold hover:bg-[#4fd1c5] transition-all duration-300 text-xl py-2 px-4 rounded-md text-white mx-auto lg:w-[640px] my-4"
+              className="gradient-bg w-full max-w-[640px] font-semibold text-xl py-3 px-8 rounded-full text-white mx-auto mt-6"
               type="submit"
               disabled={loading}
             >

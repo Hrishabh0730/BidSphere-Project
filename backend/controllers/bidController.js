@@ -15,6 +15,9 @@ export const placeBid = catchAsyncErrors(async (req, res, next) => {
   if (!amount) {
     return next(new ErrorHandler("Please place your bid.", 404));
   }
+  if (auctionItem.createdBy.toString() === req.user._id.toString()) {
+    return next(new ErrorHandler("You cannot bid on your own auction.", 400));
+  }
   if (amount <= auctionItem.currentBid) {
     return next(
       new ErrorHandler("Bid amount must be greater than the current bid.", 404)

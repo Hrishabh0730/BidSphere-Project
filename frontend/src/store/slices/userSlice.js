@@ -78,6 +78,26 @@ const userSlice = createSlice({
       state.loading = false;
       state.leaderboard = [];
     },
+    forgotPasswordRequest(state, action) {
+      state.loading = true;
+    },
+    forgotPasswordSuccess(state, action) {
+      state.loading = false;
+    },
+    forgotPasswordFailed(state, action) {
+      state.loading = false;
+    },
+    resetPasswordRequest(state, action) {
+      state.loading = true;
+    },
+    resetPasswordSuccess(state, action) {
+      state.loading = false;
+      state.isAuthenticated = true;
+      state.user = action.payload.user;
+    },
+    resetPasswordFailed(state, action) {
+      state.loading = false;
+    },
     clearAllErrors(state, action) {
       state.user = state.user;
       state.isAuthenticated = state.isAuthenticated;
@@ -177,6 +197,48 @@ export const fetchLeaderboard = () => async (dispatch) => {
     dispatch(userSlice.actions.fetchLeaderboardFailed());
     dispatch(userSlice.actions.clearAllErrors());
     console.error(error);
+  }
+};
+
+export const forgotPassword = (email) => async (dispatch) => {
+  dispatch(userSlice.actions.forgotPasswordRequest());
+  try {
+    const response = await axios.post(
+      `${import.meta.env.VITE_BASE_URL}/api/v1/user/password/forgot`,
+      { email },
+      {
+        withCredentials: true,
+        headers: { "Content-Type": "application/json" },
+      }
+    );
+    dispatch(userSlice.actions.forgotPasswordSuccess());
+    toast.success(response.data.message);
+    dispatch(userSlice.actions.clearAllErrors());
+  } catch (error) {
+    dispatch(userSlice.actions.forgotPasswordFailed());
+    toast.error(error.response.data.message);
+    dispatch(userSlice.actions.clearAllErrors());
+  }
+};
+
+export const resetPassword = (token, data) => async (dispatch) => {
+  dispatch(userSlice.actions.resetPasswordRequest());
+  try {
+    const response = await axios.put(
+      `${import.meta.env.VITE_BASE_URL}/api/v1/user/password/reset/${token}`,
+      data,
+      {
+        withCredentials: true,
+        headers: { "Content-Type": "application/json" },
+      }
+    );
+    dispatch(userSlice.actions.resetPasswordSuccess(response.data));
+    toast.success(response.data.message);
+    dispatch(userSlice.actions.clearAllErrors());
+  } catch (error) {
+    dispatch(userSlice.actions.resetPasswordFailed());
+    toast.error(error.response.data.message);
+    dispatch(userSlice.actions.clearAllErrors());
   }
 };
 

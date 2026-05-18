@@ -65,11 +65,23 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
-    background: linear-gradient(86deg, rgba(246, 244, 240), #f6f4f0);
+    @apply text-slate-800 antialiased;
+    background: linear-gradient(135deg, #f0f4fa 0%, #ffffff 100%);
     overflow-x: hidden;
     font-family: "Inter", sans-serif;
     font-optical-sizing: auto;
+  }
+  
+  .glass {
+    @apply bg-white/70 backdrop-blur-md border border-white/50 shadow-xl shadow-blue-900/5;
+  }
+  
+  .gradient-text {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600;
+  }
+  
+  .gradient-bg {
+    @apply bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-md hover:shadow-lg transition-all duration-300;
   }
   #root {
     overflow-x: hidden;

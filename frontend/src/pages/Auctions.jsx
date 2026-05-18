@@ -1,43 +1,21 @@
 import Card from "@/custom-components/Card";
-import React from "react";
+import Spinner from "@/custom-components/Spinner";
+import React, { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { getAllAuctionItems } from "@/store/slices/auctionSlice";
 
 const Auctions = () => {
+  const { loading, allAuctions } = useSelector((state) => state.auction);
+  const dispatch = useDispatch();
 
-  const loading = false;
-
-  const auctionItems = [
-  {
-    _id: 1,
-    title: "MacBook Pro M3",
-    category: "Electronics",
-    currentBid: 1500,
-    startingBid: 1000,
-    image: {
-      url: "https://images.pexels.com/photos/18105/pexels-photo.jpg"
-    },
-    condition: "New",
-    startTime: "2026-05-16",
-    endTime: "2026-05-20",
-  },
-  {
-    _id: 2,
-    title: "Rolex Watch",
-    category: "Luxury",
-    currentBid: 5500,
-    startingBid: 4000,
-    image: {
-      url: "https://images.pexels.com/photos/9978721/pexels-photo-9978721.jpeg"
-    },
-    condition: "Excellent",
-    startTime: "2026-05-16",
-    endTime: "2026-05-25",
-  },
-];
+  useEffect(() => {
+    dispatch(getAllAuctionItems());
+  }, [dispatch]);
 
   return (
     <>
       {loading ? (
-        <div>Loading...</div>
+        <Spinner />
       ) : (
         <article className="w-full ml-0 m-0 h-fit px-5 pt-20 lg:pl-[320px] flex flex-col">
           <section className="my-8">
@@ -46,7 +24,7 @@ const Auctions = () => {
             </h1>
 
             <div className="flex flex-wrap gap-6">
-              {auctionItems.map((element) => (
+              {allAuctions && allAuctions.map((element) => (
                 <Card
                   key={element._id}
                   title={element.title}

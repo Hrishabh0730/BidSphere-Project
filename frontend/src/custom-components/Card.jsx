@@ -46,21 +46,21 @@ const Card = ({ imgSrc, title, startingBid, startTime, endTime, id }) => {
     <>
       <Link
         to={`/auction/item/${id}`}
-        className="flex-grow basis-full bg-white rounded-md group sm:basis-56 lg:basis-60 2xl:basis-80"
+        className="flex-grow basis-full glass rounded-2xl group sm:basis-56 lg:basis-60 2xl:basis-80 hover:-translate-y-2 hover:shadow-2xl hover:shadow-blue-500/20 transition-all duration-300 overflow-hidden"
       >
         <img
           src={imgSrc}
           alt={title}
           className="w-full aspect-[4/3] m-auto md:p-12"
         />
-        <div className="px-2 pt-4 pb-2">
-          <h5 className="font-semibold text-[18px] group-hover:text-[#21a9cb] mb-2">
+        <div className="px-4 pt-4 pb-4">
+          <h5 className="font-semibold text-lg text-slate-800 group-hover:text-blue-600 transition-colors mb-2">
             {title}
           </h5>
           {startingBid && (
             <p className="text-stone-600 font-light">
               Starting Bid:{" "}
-              <span className="text-[#fdba88] font-bold ml-1">
+              <span className="text-blue-600 font-bold ml-1">
                 {startingBid}
               </span>
             </p>
@@ -68,11 +68,11 @@ const Card = ({ imgSrc, title, startingBid, startTime, endTime, id }) => {
           <p className="text-stone-600 font-light">
             {timeLeft.type}
             {Object.keys(timeLeft).length > 1 ? (
-              <span className="text-[#fdba88] font-bold ml-1">
+              <span className="text-blue-600 font-bold ml-1">
                 {formatTimeLeft(timeLeft)}
               </span>
             ) : (
-              <span className="text-[#fdba88] font-bold ml-1">Time's up!</span>
+              <span className="text-blue-600 font-bold ml-1">Time's up!</span>
             )}
           </p>
         </div>
