@@ -12,11 +12,11 @@ import commissionRouter from "./router/commissionRouter.js";
 import superAdminRouter from "./router/superAdminRoutes.js";
 import { endedAuctionCron } from "./automation/endedAuctionCron.js";
 import { verifyCommissionCron } from "./automation/verifyCommissionCron.js";
+import { startAuctionCronJobs } from "./cron/auctionCron.js";
+import "./events/notificationEmitter.js"; // Initialize listeners
 
 const app = express();
-config({
-  path: "./config/config.env",
-});
+config();
 
 app.use(
   cors({
@@ -44,6 +44,7 @@ app.use("/api/v1/superadmin", superAdminRouter);
 
 endedAuctionCron();
 verifyCommissionCron();
+startAuctionCronJobs();
 connection();
 app.use(errorMiddleware);
 

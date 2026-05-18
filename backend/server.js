@@ -1,5 +1,5 @@
 import dotenv from "dotenv";
-dotenv.config({ path: "./backend/.env" });
+dotenv.config();
 
 import app from "./app.js";
 import cloudinary from "cloudinary";

@@ -5,6 +5,7 @@ import { catchAsyncErrors } from "../middlewares/catchAsyncErrors.js";
 import ErrorHandler from "../middlewares/error.js";
 import { v2 as cloudinary } from "cloudinary";
 import mongoose from "mongoose";
+import { notificationEmitter } from "../events/notificationEmitter.js";
 
 export const addNewAuctionItem = catchAsyncErrors(async (req, res, next) => {
   if (!req.files || Object.keys(req.files).length === 0) {
@@ -91,6 +92,10 @@ export const addNewAuctionItem = catchAsyncErrors(async (req, res, next) => {
       },
       createdBy: req.user._id,
     });
+    
+    // Emit Event
+    notificationEmitter.emit("auctionCreated", { auctionId: auctionItem._id });
+    
     return res.status(201).json({
       success: true,
       message: `Auction item created and will be listed on auction page at ${startTime}`,

@@ -3,6 +3,7 @@ import ErrorHandler from "../middlewares/error.js";
 import { Auction } from "../models/auctionSchema.js";
 import { Bid } from "../models/bidSchema.js";
 import { User } from "../models/userSchema.js";
+import { notificationEmitter } from "../events/notificationEmitter.js";
 
 export const placeBid = catchAsyncErrors(async (req, res, next) => {
   const { id } = req.params;
@@ -26,6 +27,17 @@ export const placeBid = catchAsyncErrors(async (req, res, next) => {
   }
 
   try {
+    // Capture previous highest bidder info before updating
+    let previousBidderId = null;
+    let previousBidAmount = auctionItem.currentBid;
+    
+    if (auctionItem.bids && auctionItem.bids.length > 0) {
+      const sortedBids = [...auctionItem.bids].sort((a, b) => b.amount - a.amount);
+      if (sortedBids[0].userId.toString() !== req.user._id.toString()) {
+         previousBidderId = sortedBids[0].userId;
+      }
+    }
+
     const existingBid = await Bid.findOne({
       "bidder.id": req.user._id,
       auctionItem: auctionItem._id,
@@ -33,12 +45,12 @@ export const placeBid = catchAsyncErrors(async (req, res, next) => {
     const existingBidInAuction = auctionItem.bids.find(
       (bid) => bid.userId.toString() == req.user._id.toString()
     );
+
     if (existingBid && existingBidInAuction) {
       existingBidInAuction.amount = amount;
       existingBid.amount = amount;
       await existingBidInAuction.save();
       await existingBid.save();
-      auctionItem.currentBid = amount;
     } else {
       const bidderDetail = await User.findById(req.user._id);
       const bid = await Bid.create({
@@ -56,9 +68,26 @@ export const placeBid = catchAsyncErrors(async (req, res, next) => {
         profileImage: bidderDetail.profileImage?.url,
         amount,
       });
-      auctionItem.currentBid = amount;
     }
+    
+    auctionItem.currentBid = amount;
     await auctionItem.save();
+
+    // Emit Events
+    notificationEmitter.emit("bidPlaced", {
+      auctionId: auctionItem._id,
+      bidderId: req.user._id,
+      amount
+    });
+
+    if (previousBidderId) {
+      notificationEmitter.emit("outbid", {
+        auctionId: auctionItem._id,
+        previousBidderId,
+        previousBidAmount,
+        newBidAmount: amount
+      });
+    }
 
     res.status(201).json({
       success: true,
